@@ -1,14 +1,12 @@
-const express = require("express")
-const router = express.Router()
+// backend/routes/memberRoutes.js
+const express = require("express");
+const router = express.Router();
+const memberController = require("../controllers/memberController");
 
-const {
-  getMembers,
-  addMember,
-  deleteMember
-} = require("../controllers/memberController")
+// CRUD routes
+router.get("/", memberController.getMembers);
+router.post("/", memberController.createMember);
+router.put("/:id", memberController.updateMember);
+router.delete("/:id", memberController.deleteMember);
 
-router.get("/members", getMembers)
-router.post("/members", addMember)
-router.delete("/members/:id", deleteMember)
-
-module.exports = router
+module.exports = router;

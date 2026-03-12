@@ -1,0 +1,17 @@
+{
+  "name": "gym-management-system",
+  "version": "1.0.0",
+  "description": "Stack: - React (frontend) - Node.js + Express (backend) - MongoDB",
+  "main": "index.js",
+  "scripts": {
+  "dev": "concurrently \"npm run server\" \"npm run client\"",
+  "server": "cd backend && npm run dev",
+  "client": "cd frontend && npm start"
+},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

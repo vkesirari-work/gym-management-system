@@ -1,89 +1,158 @@
-import React, { useEffect, useState } from "react"
-import API from "../services/api"
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  TextField,
+  Paper,
+  IconButton,
+} from "@mui/material";
+import { Edit, Delete } from "@mui/icons-material";
+import axios from "axios";
+import MemberDialog from "../components/MemberDialog";
 
-function Members() {
-
-  const [members,setMembers] = useState([])
-
-  const [name,setName] = useState("")
-  const [phone,setPhone] = useState("")
-
-  useEffect(()=>{
-    fetchMembers()
-  },[])
+const Members = () => {
+  const [members, setMembers] = useState([]);
+  const [filteredMembers, setFilteredMembers] = useState([]);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [search, setSearch] = useState("");
 
   const fetchMembers = async () => {
-    const res = await API.get("/members")
-    setMembers(res.data)
-  }
+    try {
+      const res = await axios.get("http://localhost:5001/api/members");
+      setMembers(res.data);
+      setFilteredMembers(res.data);
+    } catch (err) {
+      console.error("Error fetching members:", err);
+    }
+  };
 
-  const addMember = async (e) => {
-    e.preventDefault()
+  useEffect(() => {
+    fetchMembers();
+  }, []);
 
-    await API.post("/members",{
-      name,
-      phone
-    })
+  useEffect(() => {
+    const filtered = members.filter(
+      (m) =>
+        m.name.toLowerCase().includes(search.toLowerCase()) ||
+        m.email.toLowerCase().includes(search.toLowerCase())
+    );
+    setFilteredMembers(filtered);
+  }, [search, members]);
 
-    setName("")
-    setPhone("")
+  const handleAdd = () => {
+    setSelectedMember(null);
+    setOpenDialog(true);
+  };
 
-    fetchMembers()
-  }
+  const handleEdit = (member) => {
+    setSelectedMember(member);
+    setOpenDialog(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this member?")) return;
+    try {
+      await axios.delete(`http://localhost:5001/api/members/${id}`);
+      fetchMembers();
+    } catch (err) {
+      console.error("Error deleting member:", err);
+    }
+  };
 
   return (
+    <Box sx={{ p: 3 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+          flexWrap: "wrap",
+          gap: 2,
+        }}
+      >
+        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+          Members
+        </Typography>
 
-    <div>
-
-      <h1>Members</h1>
-
-      <form onSubmit={addMember} style={{marginBottom:"20px"}}>
-
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e)=>setName(e.target.value)}
+        <TextField
+          label="Search by Name or Email"
+          variant="outlined"
+          size="small"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
         />
 
-        <input
-          placeholder="Phone"
-          value={phone}
-          onChange={(e)=>setPhone(e.target.value)}
-        />
+        <Button variant="contained" color="primary" onClick={handleAdd}>
+          Add Member
+        </Button>
+      </Box>
 
-        <button type="submit">Add Member</button>
+      <Paper sx={{ overflowX: "auto", borderRadius: 2, boxShadow: 3 }}>
+        <Table sx={{ minWidth: 650 }}>
+          <TableHead>
+            <TableRow sx={{ backgroundColor: "#1976d2" }}>
+              <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>Name</TableCell>
+              <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>Email</TableCell>
+              <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>Phone</TableCell>
+              <TableCell sx={{ color: "#fff", fontWeight: "bold" }} align="right">
+                Actions
+              </TableCell>
+            </TableRow>
+          </TableHead>
 
-      </form>
+          <TableBody>
+            {filteredMembers.map((m, index) => (
+              <TableRow
+                key={m._id}
+                sx={{
+                  "&:nth-of-type(odd)": { backgroundColor: "#f9f9f9" },
+                  "&:hover": { backgroundColor: "#e3f2fd", transform: "scale(1.01)", transition: "0.2s" },
+                  boxShadow: 1,
+                  borderRadius: 2,
+                  "& td": { borderBottom: "none" },
+                }}
+              >
+                <TableCell>{m.name}</TableCell>
+                <TableCell>{m.email}</TableCell>
+                <TableCell>{m.phone}</TableCell>
+                <TableCell align="right">
+                  <IconButton color="primary" onClick={() => handleEdit(m)}>
+                    <Edit />
+                  </IconButton>
+                  <IconButton color="error" onClick={() => handleDelete(m._id)}>
+                    <Delete />
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
 
-      <table border="1" cellPadding="10">
+            {filteredMembers.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
+                  No members found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Paper>
 
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Join Date</th>
-          </tr>
-        </thead>
+      <MemberDialog
+        open={openDialog}
+        handleClose={() => setOpenDialog(false)}
+        member={selectedMember}
+        refresh={fetchMembers}
+      />
+    </Box>
+  );
+};
 
-        <tbody>
-
-          {members.map(m => (
-
-            <tr key={m._id}>
-              <td>{m.name}</td>
-              <td>{m.phone}</td>
-              <td>{new Date(m.joinDate).toLocaleDateString()}</td>
-            </tr>
-
-          ))}
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  )
-}
-
-export default Members
+export default Members;

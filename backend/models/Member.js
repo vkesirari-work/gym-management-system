@@ -1,37 +1,11 @@
+// backend/models/Member.js
 const mongoose = require("mongoose");
 
-const MemberSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true
-  },
-
-  phone: {
-    type: String,
-    required: true
-  },
-
-  email: {
-    type: String
-  },
-
-  gender: {
-    type: String
-  },
-
-  joinDate: {
-    type: Date,
-    default: Date.now
-  },
-
-  plan: {
-    type: String
-  },
-
-  status: {
-    type: String,
-    default: "active"
-  }
+const memberSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  phone: { type: String },
+  joinedDate: { type: Date, default: Date.now },
 });
 
-module.exports = mongoose.model("Member", MemberSchema);
+module.exports = mongoose.model("Member", memberSchema);
